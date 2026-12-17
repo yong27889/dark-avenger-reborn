@@ -1,60 +1,150 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Dark Avenger Reborn</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#100d17;color:#eee;font-family:Arial,sans-serif;overflow:hidden}
-header{padding:16px;text-align:center;background:#21192a;border-bottom:1px solid #51405e}
-h2{margin:0;color:#d6bdff}
-#scene{height:65vh;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse,#49304d 0%,#211a2c 48%,#0d0b12 100%)}
-#hero{font-size:100px;filter:drop-shadow(0 0 18px #b58cff)}
-#monster{font-size:65px;margin-top:30px}
-#info{text-align:center;padding:12px}
-.bar{height:12px;background:#4b394c;border-radius:8px;overflow:hidden;margin:7px auto;width:80%}
-.fill{height:100%;background:#b62d55;width:100%}
-button{border:1px solid #886a9b;background:#382843;color:white;border-radius:14px;padding:17px;font-size:18px}
-.controls{display:flex;justify-content:space-around;gap:12px;padding:10px}
-.controls button{flex:1}
-#message{color:#d8b9ff;text-align:center;min-height:24px}
+html,body{
+ margin:0;width:100%;height:100%;
+ overflow:hidden;background:#100d17;color:#eee;
+ font-family:Arial,sans-serif;
+}
+body{
+ height:100dvh;
+ display:flex;flex-direction:column;
+}
+header{
+ flex:0 0 auto;text-align:center;
+ padding:10px 8px;
+ background:#21192a;border-bottom:1px solid #51405e;
+}
+h2{margin:0;color:#d6bdff;font-size:clamp(17px,5vw,25px)}
+header p{margin:4px 0 0;font-size:14px}
+#scene{
+ flex:1 1 auto;min-height:100px;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;gap:clamp(8px,3vh,24px);
+ background:radial-gradient(ellipse,#49304d 0%,#211a2c 48%,#0d0b12 100%);
+ overflow:hidden;
+}
+#hero{
+ font-size:clamp(65px,18vw,105px);
+ filter:drop-shadow(0 0 18px #b58cff);
+ transition:transform .15s;
+}
+#monster{
+ font-size:clamp(45px,13vw,75px);
+ transition:transform .15s,opacity .2s;
+}
+#info{
+ flex:0 0 auto;text-align:center;
+ padding:5px 12px 2px;
+ font-size:14px;
+}
+.bar{
+ height:9px;background:#4b394c;border-radius:8px;
+ overflow:hidden;margin:4px auto 7px;width:88%;
+}
+.fill{height:100%;background:#bd315d;width:100%;transition:width .2s}
+#message{
+ color:#d8b9ff;text-align:center;
+ min-height:20px;font-size:13px;
+}
+.controls{
+ flex:0 0 auto;
+ display:flex;gap:8px;
+ padding:8px 10px calc(10px + env(safe-area-inset-bottom));
+ background:#100d17;
+}
+button{
+ flex:1;min-width:0;
+ border:1px solid #886a9b;
+ background:#382843;color:white;
+ border-radius:13px;
+ padding:14px 4px;
+ font-size:clamp(14px,4vw,18px);
+ font-weight:bold;
+ touch-action:manipulation;
+}
+button:active{background:#76518e;transform:scale(.96)}
 </style>
 </head>
 <body>
-<header><h2>⚔ DARK AVENGER REBORN</h2>第一章：暗影地牢</header>
+<header>
+<h2>⚔ DARK AVENGER REBORN</h2>
+<p>第一章：暗影地牢</p>
+</header>
+
 <div id="scene">
 <div id="hero">🛡️</div>
 <div id="monster">👹</div>
 </div>
+
 <div id="info">
-<div>勇士生命</div><div class="bar"><div class="fill" id="hp"></div></div>
-<div>地牢守卫生命</div><div class="bar"><div class="fill" id="enemyhp"></div></div>
+<div>勇士生命</div>
+<div class="bar"><div class="fill" id="hp"></div></div>
+<div>地牢守卫生命</div>
+<div class="bar"><div class="fill" id="enemyhp"></div></div>
 <div id="message">地牢守卫出现了！准备战斗！</div>
 </div>
+
 <div class="controls">
 <button onclick="move(-1)">◀ 左移</button>
 <button onclick="attack()">⚔ 攻击</button>
 <button onclick="move(1)">右移 ▶</button>
 </div>
+
 <script>
-let heroHP=100,enemyHP=100,position=0;
+let heroHP=100;
+let enemyHP=100;
+let position=0;
+let defeated=false;
+
 function move(n){
-position=Math.max(-2,Math.min(2,position+n));
-document.getElementById('hero').style.transform=`translateX(${position*25}px)`;
-document.getElementById('message').textContent='勇士正在移动！';
+ if(heroHP<=0||defeated)return;
+ position=Math.max(-2,Math.min(2,position+n));
+ document.getElementById("hero").style.transform=
+ `translateX(${position*22}px)`;
+ document.getElementById("message").textContent=
+ "勇士移动中！";
 }
+
 function attack(){
-if(enemyHP<=0||heroHP<=0)return;
-enemyHP=Math.max(0,enemyHP-25);
-document.getElementById('enemyhp').style.width=enemyHP+'%';
-document.getElementById('message').textContent=enemyHP===0?'胜利！守卫被击败了！':'勇士发动攻击！';
-if(enemyHP===0)document.getElementById('monster').textContent='💀';
-else if(Math.random()<0.35){
-heroHP=Math.max(0,heroHP-10);
-document.getElementById('hp').style.width=heroHP+'%';
-if(heroHP===0)document.getElementById('message').textContent='勇士倒下了！';
-}
+ if(heroHP<=0||defeated)return;
+
+ enemyHP=Math.max(0,enemyHP-25);
+ document.getElementById("enemyhp").style.width=
+ enemyHP+"%";
+
+ document.getElementById("monster").style.transform=
+ "translateX(12px) scale(.9)";
+ setTimeout(()=>{
+  document.getElementById("monster").style.transform="";
+ },150);
+
+ if(enemyHP===0){
+  defeated=true;
+  document.getElementById("monster").textContent="💀";
+  document.getElementById("message").textContent=
+  "胜利！地牢守卫被击败了！";
+  return;
+ }
+
+ document.getElementById("message").textContent=
+ "勇士发动攻击！守卫受到伤害！";
+
+ if(Math.random()<0.35){
+  heroHP=Math.max(0,heroHP-10);
+  document.getElementById("hp").style.width=
+  heroHP+"%";
+  if(heroHP===0){
+   document.getElementById("message").textContent=
+   "勇士倒下了！请重新挑战。";
+  }
+ }
 }
 </script>
 </body>
